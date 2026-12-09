@@ -1,41 +1,102 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../services/api";
 import logo from "../assets/logo.png";
 
 function Login() {
 
   const navigate = useNavigate();
 
-  const [username, setUsername] =
-    useState("");
+  const [role, setRole] = useState("Admin");
 
-  const [password, setPassword] =
-    useState("");
+  const [username, setUsername] = useState("");
+
+  const [password, setPassword] = useState("");
 
   const [showPassword, setShowPassword] =
     useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
 
     e.preventDefault();
 
-    if (
-      username === "admin" &&
-      password === "admin123"
-    ) {
+    // -------------------- ADMIN --------------------
 
-      sessionStorage.setItem(
-        "isLoggedIn",
-        "true"
-      );
+    if (role === "Admin") {
 
-      navigate("/dashboard");
+      if (
+        username === "admin" &&
+        password === "admin123"
+      ) {
 
-    } else {
+        sessionStorage.setItem(
+          "isLoggedIn",
+          "true"
+        );
 
-      alert(
-        "Invalid Username or Password"
-      );
+        sessionStorage.setItem(
+          "role",
+          "admin"
+        );
+
+        sessionStorage.setItem(
+          "username",
+          "Administrator"
+        );
+
+        navigate("/dashboard");
+
+      }
+
+      else {
+
+        alert("Invalid Admin Credentials");
+
+      }
+
+      return;
+
+    }
+
+    // -------------------- HOSPITAL --------------------
+
+    try {
+
+      const response =
+        await api.post(
+          "/hospital-users/login",
+          {
+            username,
+            password
+          }
+        );
+
+      if (response.data) {
+
+        sessionStorage.setItem(
+          "isLoggedIn",
+          "true"
+        );
+
+        sessionStorage.setItem(
+          "role",
+          "hospital"
+        );
+
+        sessionStorage.setItem(
+          "username",
+          response.data.hospitalName
+        );
+
+       navigate("/hospital");
+
+      }
+
+    }
+
+    catch {
+
+      alert("Invalid Hospital Credentials");
 
     }
 
@@ -47,7 +108,6 @@ function Login() {
       className="d-flex justify-content-center align-items-center"
       style={{
         minHeight: "100vh",
-        position: "relative",
         backgroundImage:
           "url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?q=80&w=1920')",
         backgroundSize: "cover",
@@ -55,63 +115,110 @@ function Login() {
       }}
     >
 
-      {/* Logo */}
-
-      <img
-        src={logo}
-        alt="Blood Bank Logo"
-        style={{
-          position: "absolute",
-          top: "20px",
-          left: "20px",
-          width: "70px",
-          height: "70px",
-          objectFit: "contain"
-        }}
-      />
-
       <div
         className="card shadow-lg border-0"
         style={{
-          width: "400px",
-          backdropFilter: "blur(10px)",
+          width: "420px",
+          borderRadius: "20px",
           background:
-            "rgba(255,255,255,0.85)",
-          borderRadius: "15px"
+            "rgba(255,255,255,0.90)"
         }}
       >
 
-        <div className="card-body p-4">
+        <div className="card-body p-5">
 
-          <h1
-            className="text-center mb-2"
-            style={{
-              color: "#b91c1c",
-              fontWeight: "bold"
-            }}
-          >
-            Blood Bank System
-          </h1>
+          <div className="text-center mb-4">
 
-          <h4 className="text-center mb-4">
-            Admin Login
-          </h4>
+            <img
+              src={logo}
+              alt="Logo"
+              style={{
+                width: "80px"
+              }}
+            />
+
+            <h2
+              className="mt-3"
+              style={{
+                color: "#b91c1c",
+                fontWeight: "bold"
+              }}
+            >
+
+              Blood Bank
+
+            </h2>
+
+            <p>
+
+              Inventory Management System
+
+            </p>
+
+          </div>
 
           <form onSubmit={handleLogin}>
 
             <div className="mb-3">
 
-              <input
-                type="text"
+              <label>
+
+                Login As
+
+              </label>
+
+              <select
+
                 className="form-control"
+
+                value={role}
+
+                onChange={(e)=>
+
+                  setRole(
+                    e.target.value
+                  )
+
+                }
+
+              >
+
+                <option>
+
+                  Admin
+
+                </option>
+
+                <option>
+
+                  Hospital
+
+                </option>
+
+              </select>
+
+            </div>
+
+            <div className="mb-3">
+
+              <input
+
+                className="form-control"
+
                 placeholder="Username"
+
                 value={username}
-                onChange={(e) =>
+
+                onChange={(e)=>
+
                   setUsername(
                     e.target.value
                   )
+
                 }
+
                 required
+
               />
 
             </div>
@@ -119,20 +226,29 @@ function Login() {
             <div className="mb-3">
 
               <input
+
                 type={
                   showPassword
                     ? "text"
                     : "password"
                 }
+
                 className="form-control"
+
                 placeholder="Password"
+
                 value={password}
-                onChange={(e) =>
+
+                onChange={(e)=>
+
                   setPassword(
                     e.target.value
                   )
+
                 }
+
                 required
+
               />
 
             </div>
@@ -140,30 +256,52 @@ function Login() {
             <div className="form-check mb-3">
 
               <input
+
                 type="checkbox"
+
                 className="form-check-input"
-                checked={showPassword}
-                onChange={() =>
+
+                checked={
+                  showPassword
+                }
+
+                onChange={()=>
+
                   setShowPassword(
                     !showPassword
                   )
+
                 }
+
               />
 
               <label className="form-check-label">
+
                 Show Password
+
               </label>
 
             </div>
 
             <button
-              type="submit"
-              className="btn btn-danger w-100"
-              style={{
-                borderRadius: "8px"
-              }}
+
+              className={
+                role === "Admin"
+
+                  ?
+
+                  "btn btn-danger w-100"
+
+                  :
+
+                  "btn btn-primary w-100"
+
+              }
+
             >
+
               Login
+
             </button>
 
           </form>

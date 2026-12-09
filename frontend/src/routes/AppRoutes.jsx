@@ -1,7 +1,14 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route
+} from "react-router-dom";
 
 import Login from "../pages/Login";
-import Dashboard from "../pages/Dashboard";
+
+import AdminDashboard from "../pages/AdminDashboard";
+import HospitalPortal from "../pages/HospitalPortal";
+
 import Donors from "../pages/Donors";
 import Hospitals from "../pages/Hospitals";
 import Inventory from "../pages/Inventory";
@@ -9,9 +16,9 @@ import Requests from "../pages/Requests";
 import Issues from "../pages/Issues";
 import Reports from "../pages/Reports";
 import Camps from "../pages/Camps";
+import Certificate from "../pages/Certificate";
 
 import ProtectedRoute from "./ProtectedRoute";
-import Certificate from "../pages/Certificate";
 
 function AppRoutes() {
 
@@ -21,16 +28,20 @@ function AppRoutes() {
 
       <Routes>
 
+        {/* Login */}
+
         <Route
           path="/"
           element={<Login />}
         />
 
+        {/* ================= ADMIN ================= */}
+
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
-              <Dashboard />
+            <ProtectedRoute role="admin">
+              <AdminDashboard />
             </ProtectedRoute>
           }
         />
@@ -38,7 +49,7 @@ function AppRoutes() {
         <Route
           path="/donors"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="admin">
               <Donors />
             </ProtectedRoute>
           }
@@ -47,7 +58,7 @@ function AppRoutes() {
         <Route
           path="/hospitals"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="admin">
               <Hospitals />
             </ProtectedRoute>
           }
@@ -56,7 +67,7 @@ function AppRoutes() {
         <Route
           path="/inventory"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="admin">
               <Inventory />
             </ProtectedRoute>
           }
@@ -65,7 +76,7 @@ function AppRoutes() {
         <Route
           path="/requests"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="admin">
               <Requests />
             </ProtectedRoute>
           }
@@ -74,7 +85,7 @@ function AppRoutes() {
         <Route
           path="/issues"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="admin">
               <Issues />
             </ProtectedRoute>
           }
@@ -83,7 +94,7 @@ function AppRoutes() {
         <Route
           path="/reports"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="admin">
               <Reports />
             </ProtectedRoute>
           }
@@ -92,20 +103,31 @@ function AppRoutes() {
         <Route
           path="/camps"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="admin">
               <Camps />
             </ProtectedRoute>
           }
         />
 
         <Route
-  path="/certificate"
-  element={
-    <ProtectedRoute>
-      <Certificate />
-    </ProtectedRoute>
-  }
-/>
+          path="/certificate"
+          element={
+            <ProtectedRoute role="admin">
+              <Certificate />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* ================= HOSPITAL ================= */}
+
+        <Route
+          path="/hospital"
+          element={
+            <ProtectedRoute role="hospital">
+              <HospitalPortal />
+            </ProtectedRoute>
+          }
+        />
 
       </Routes>
 

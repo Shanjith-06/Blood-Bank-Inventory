@@ -7,12 +7,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Repository;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 @Repository
-public class HospitalRepositoryImpl
-        implements HospitalRepository {
+public class HospitalRepositoryImpl implements HospitalRepository {
 
     private static final String FILE_PATH =
             "database/hospitals.json";
@@ -22,36 +22,23 @@ public class HospitalRepositoryImpl
 
     @Override
     public Hospital save(Hospital hospital) {
+        List<Hospital> hospitals = findAll();
 
-        List<Hospital> hospitals =
-                findAll();
-
-        hospital.setId(
-                System.currentTimeMillis()
-        );
-
+        hospital.setId(System.currentTimeMillis());
         hospitals.add(hospital);
 
-        JsonStorageUtil.write(
-                FILE_PATH,
-                hospitals
-        );
+        JsonStorageUtil.write(FILE_PATH, hospitals);
 
         return hospital;
     }
 
     @Override
     public List<Hospital> findAll() {
-
         try {
-
-            File file =
-                    new File(FILE_PATH);
+            File file = new File(FILE_PATH);
 
             if (!file.exists()) {
-
                 return new ArrayList<>();
-
             }
 
             return mapper.readValue(
@@ -59,84 +46,38 @@ public class HospitalRepositoryImpl
                     new TypeReference<List<Hospital>>() {}
             );
 
-        } catch (Exception e) {
-
+        } catch (IOException | IllegalArgumentException e) {
             return new ArrayList<>();
-
         }
-
     }
 
     @Override
-    public Hospital update(
-            Long id,
-            Hospital updatedHospital
-    ) {
-
-        List<Hospital> hospitals =
-                findAll();
+    public Hospital update(Long id, Hospital updatedHospital) {
+        List<Hospital> hospitals = findAll();
 
         for (Hospital hospital : hospitals) {
+            if (hospital.getId().equals(id)) {
+                hospital.setHospitalName(updatedHospital.getHospitalName());
+                hospital.setContactPerson(updatedHospital.getContactPerson());
+                hospital.setEmail(updatedHospital.getEmail());
+                hospital.setPhone(updatedHospital.getPhone());
+                hospital.setAddress(updatedHospital.getAddress());
 
-            if (
-                hospital.getId()
-                        .equals(id)
-            ) {
-
-                hospital.setHospitalName(
-                        updatedHospital.getHospitalName()
-                );
-
-                hospital.setContactPerson(
-                        updatedHospital.getContactPerson()
-                );
-
-                hospital.setEmail(
-                        updatedHospital.getEmail()
-                );
-
-                hospital.setPhone(
-                        updatedHospital.getPhone()
-                );
-
-                hospital.setAddress(
-                        updatedHospital.getAddress()
-                );
-
-                JsonStorageUtil.write(
-                        FILE_PATH,
-                        hospitals
-                );
+                JsonStorageUtil.write(FILE_PATH, hospitals);
 
                 return hospital;
-
             }
-
         }
 
         return null;
-
     }
 
     @Override
-    public void delete(
-            Long id
-    ) {
+    public void delete(Long id) {
+        List<Hospital> hospitals = findAll();
 
-        List<Hospital> hospitals =
-                findAll();
+        hospitals.removeIf(hospital -> hospital.getId().equals(id));
 
-        hospitals.removeIf(
-                hospital ->
-                        hospital.getId()
-                                .equals(id)
-        );
-
-        JsonStorageUtil.write(
-                FILE_PATH,
-                hospitals
-        );
-
+        JsonStorageUtil.write(FILE_PATH, hospitals);
     }
-
 }

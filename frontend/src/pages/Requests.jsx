@@ -1,28 +1,18 @@
-import MainLayout from "../layouts/MainLayout";
-import { useState, useEffect } from "react";
+import AdminLayout from "../layouts/AdminLayout";
+import { useEffect, useState } from "react";
 import api from "../services/api";
 
 function Requests() {
 
-  const [request, setRequest] = useState({
-    hospitalName: "",
-    bloodGroup: "",
-    unitsRequested: "",
-    requestDate: ""
-  });
-
   const [requests, setRequests] = useState([]);
+  const [search, setSearch] = useState("");
+  const [filterStatus, setFilterStatus] = useState("All");
 
-  useEffect(() => {
-    fetchRequests();
-  }, []);
-
-  const fetchRequests = async () => {
+  const loadRequests = async () => {
 
     try {
 
-      const response =
-        await api.get("/requests");
+      const response = await api.get("/requests");
 
       setRequests(response.data);
 
@@ -34,98 +24,35 @@ function Requests() {
 
   };
 
-  const handleChange = (e) => {
+  useEffect(() => {
+    const refreshRequests = async () => {
+      await loadRequests();
+    };
 
-    setRequest({
-      ...request,
-      [e.target.name]: e.target.value
-    });
-
-  };
-
-  const handleSubmit = async (e) => {
-
-    e.preventDefault();
-
-    try {
-
-      await api.post(
-        "/requests",
-        request
-      );
-
-      alert(
-        "Blood Request Created"
-      );
-
-      setRequest({
-        hospitalName: "",
-        bloodGroup: "",
-        unitsRequested: "",
-        requestDate: ""
-      });
-
-      fetchRequests();
-
-    } catch (error) {
-
-      console.error("FULL ERROR:", error);
-
-      if (error.response) {
-
-        console.log(
-          "Status:",
-          error.response.status
-        );
-
-        console.log(
-          "Response:",
-          error.response.data
-        );
-
-        alert(
-          "Status: " +
-          error.response.status +
-          "\n\n" +
-          JSON.stringify(
-            error.response.data
-          )
-        );
-
-      } else {
-
-        alert(
-          "Error: " +
-          error.message
-        );
-
-      }
-
-    }
-
-  };
+    refreshRequests();
+  }, []);
 
   const approveRequest = async (id) => {
 
+    const confirmApprove = window.confirm(
+      "Are you sure you want to approve this request?"
+    );
+
+    if (!confirmApprove) return;
+
     try {
 
-      await api.put(
-        `/requests/approve/${id}`
-      );
+      await api.put(`/requests/approve/${id}`);
 
-      alert(
-        "Request Approved"
-      );
+      alert("Request Approved Successfully");
 
-      fetchRequests();
+      loadRequests();
 
     } catch (error) {
 
       console.error(error);
 
-      alert(
-        "Approve Failed"
-      );
+      alert("Unable to approve request");
 
     }
 
@@ -133,117 +60,146 @@ function Requests() {
 
   const rejectRequest = async (id) => {
 
+    const confirmReject = window.confirm(
+      "Are you sure you want to reject this request?"
+    );
+
+    if (!confirmReject) return;
+
     try {
 
-      await api.put(
-        `/requests/reject/${id}`
-      );
+      await api.put(`/requests/reject/${id}`);
 
-      alert(
-        "Request Rejected"
-      );
+      alert("Request Rejected");
 
-      fetchRequests();
+      loadRequests();
 
     } catch (error) {
 
       console.error(error);
 
-      alert(
-        "Reject Failed"
-      );
+      alert("Unable to reject request");
 
     }
 
   };
 
+  const filteredRequests = requests
+    .filter(request =>
+      request.hospitalName
+        .toLowerCase()
+        .includes(search.toLowerCase())
+    )
+    .filter(request =>
+      filterStatus === "All"
+        ? true
+        : request.status === filterStatus
+    );
+
   return (
 
-    <MainLayout>
+    <AdminLayout>
 
-      <h2 className="mb-4">
-        Blood Requests
+      <h2 className="mb-4 text-danger">
+
+        Blood Requests Management
+
       </h2>
 
-      <div className="card p-4 shadow">
-
-        <form onSubmit={handleSubmit}>
-
-          <input
-            type="text"
-            name="hospitalName"
-            placeholder="Hospital Name"
-            className="form-control mb-3"
-            value={request.hospitalName}
-            onChange={handleChange}
-          />
-
-          <select
-            name="bloodGroup"
-            className="form-control mb-3"
-            value={request.bloodGroup}
-            onChange={handleChange}
-          >
-
-            <option value="">
-              Select Blood Group
-            </option>
-
-            <option value="A+">A+</option>
-            <option value="A-">A-</option>
-            <option value="B+">B+</option>
-            <option value="B-">B-</option>
-            <option value="AB+">AB+</option>
-            <option value="AB-">AB-</option>
-            <option value="O+">O+</option>
-            <option value="O-">O-</option>
-
-          </select>
-
-          <input
-            type="number"
-            name="unitsRequested"
-            placeholder="Units Requested"
-            className="form-control mb-3"
-            value={request.unitsRequested}
-            onChange={handleChange}
-          />
-
-          <input
-            type="date"
-            name="requestDate"
-            className="form-control mb-3"
-            value={request.requestDate}
-            onChange={handleChange}
-          />
-
-          <button
-            type="submit"
-            className="btn btn-danger"
-          >
-            Create Request
-          </button>
-
-        </form>
-
-      </div>
-
-      <div className="card mt-4 shadow">
+      <div className="card shadow">
 
         <div className="card-body">
 
-          <h4>All Requests</h4>
+          {/* Search & Filter */}
 
-          <table className="table table-bordered">
+          <div className="row mb-4">
 
-            <thead>
+            <div className="col-md-5">
+
+              <input
+                type="text"
+                className="form-control"
+                placeholder="🔍 Search Hospital..."
+                value={search}
+                onChange={(e) =>
+                  setSearch(e.target.value)
+                }
+              />
+
+            </div>
+
+            <div className="col-md-3">
+
+              <select
+                className="form-select"
+                value={filterStatus}
+                onChange={(e) =>
+                  setFilterStatus(e.target.value)
+                }
+              >
+
+                <option value="All">
+                  All Status
+                </option>
+
+                <option value="Pending">
+                  Pending
+                </option>
+
+                <option value="Approved">
+                  Approved
+                </option>
+
+                <option value="Rejected">
+                  Rejected
+                </option>
+
+              </select>
+
+            </div>
+
+            <div className="col-md-4 text-end">
+
+              <h5>
+
+                Total Requests :
+
+                <span className="badge bg-primary ms-2">
+
+                  {filteredRequests.length}
+
+                </span>
+
+              </h5>
+
+            </div>
+
+          </div>
+
+          {/* Requests Table */}
+
+          <table className="table table-bordered table-hover align-middle">
+
+            <thead className="table-danger">
 
               <tr>
 
                 <th>Hospital</th>
+
                 <th>Blood Group</th>
+
                 <th>Units</th>
+
+                <th>Reason</th>
+
+                <th>Required Date</th>
+
                 <th>Status</th>
+
+                <th>Approved By</th>
+
+                <th>Approved Date</th>
+
                 <th>Action</th>
 
               </tr>
@@ -254,40 +210,89 @@ function Requests() {
 
               {
 
-                requests.length > 0 ?
+                filteredRequests.length === 0 ?
 
-                  requests.map((r) => (
+                  <tr>
 
-                    <tr key={r.id}>
+                    <td
+                      colSpan="9"
+                      className="text-center"
+                    >
 
-                      <td>{r.hospitalName}</td>
+                      No Requests Found
 
-                      <td>{r.bloodGroup}</td>
+                    </td>
 
-                      <td>{r.unitsRequested}</td>
+                  </tr>
+
+                  :
+
+                  filteredRequests.map(request => (
+
+                    <tr key={request.id}>
+
+                      <td>
+
+                        {request.hospitalName}
+
+                      </td>
+
+                      <td>
+
+                        {request.bloodGroup}
+
+                      </td>
+
+                      <td>
+
+                        {request.unitsRequested}
+
+                      </td>
+
+                      <td>
+
+                        {request.reason}
+
+                      </td>
+
+                      <td>
+
+                        {request.requiredDate}
+
+                      </td>
 
                       <td>
 
                         {
 
-                          r.status === "Approved" ?
+                          request.status === "Pending"
 
-                            <span className="badge bg-success">
-                              Approved
+                            ?
+
+                            <span className="badge bg-warning text-dark">
+
+                              Pending
+
                             </span>
 
                             :
 
-                            r.status === "Rejected" ?
+                            request.status === "Approved"
 
-                              <span className="badge bg-danger">
-                                Rejected
+                              ?
+
+                              <span className="badge bg-success">
+
+                                Approved
+
                               </span>
 
                               :
 
-                              <span className="badge bg-warning text-dark">
-                                Pending
+                              <span className="badge bg-danger">
+
+                                Rejected
+
                               </span>
 
                         }
@@ -296,30 +301,52 @@ function Requests() {
 
                       <td>
 
+                        {request.approvedBy || "-"}
+
+                      </td>
+
+                      <td>
+
+                        {request.approvedDate || "-"}
+
+                      </td>
+
+                      <td>
+
                         {
 
-                          r.status === "Pending" &&
+                          request.status === "Pending"
+
+                          &&
 
                           <>
 
                             <button
-                              type="button"
+
                               className="btn btn-success btn-sm me-2"
+
                               onClick={() =>
-                                approveRequest(r.id)
+                                approveRequest(request.id)
                               }
+
                             >
-                              Approve
+
+                              ✓ Approve
+
                             </button>
 
                             <button
-                              type="button"
+
                               className="btn btn-danger btn-sm"
+
                               onClick={() =>
-                                rejectRequest(r.id)
+                                rejectRequest(request.id)
                               }
+
                             >
-                              Reject
+
+                              ✕ Reject
+
                             </button>
 
                           </>
@@ -332,19 +359,6 @@ function Requests() {
 
                   ))
 
-                  :
-
-                  <tr>
-
-                    <td
-                      colSpan="5"
-                      className="text-center"
-                    >
-                      No Requests Found
-                    </td>
-
-                  </tr>
-
               }
 
             </tbody>
@@ -355,7 +369,7 @@ function Requests() {
 
       </div>
 
-    </MainLayout>
+    </AdminLayout>
 
   );
 

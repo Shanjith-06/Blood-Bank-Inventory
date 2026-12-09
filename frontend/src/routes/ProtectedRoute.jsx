@@ -1,13 +1,26 @@
 import { Navigate } from "react-router-dom";
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, role }) {
 
   const isLoggedIn =
     sessionStorage.getItem("isLoggedIn");
 
-  return isLoggedIn
-    ? children
-    : <Navigate to="/" />;
+  const userRole =
+    sessionStorage.getItem("role");
+
+  if (!isLoggedIn) {
+
+    return <Navigate to="/" />;
+
+  }
+
+  if (role && role !== userRole) {
+
+    return <Navigate to="/" />;
+
+  }
+
+  return children;
 
 }
 

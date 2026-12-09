@@ -1,18 +1,18 @@
 import { useNavigate } from "react-router-dom";
 
-function Navbar({
-  darkMode,
-  toggleTheme
-}) {
+function Navbar() {
 
-  const navigate =
-    useNavigate();
+  const navigate = useNavigate();
+
+  const username =
+    sessionStorage.getItem("username");
+
+  const role =
+    sessionStorage.getItem("role");
 
   const logout = () => {
 
-    sessionStorage.removeItem(
-      "isLoggedIn"
-    );
+    sessionStorage.clear();
 
     navigate("/");
 
@@ -25,29 +25,37 @@ function Navbar({
       <div className="container-fluid">
 
         <span className="navbar-brand">
-          Blood Bank System
+
+          🩸 Blood Bank Management System
+
         </span>
 
-        <div>
+        <div className="text-white">
+
+          Welcome,
+
+          <b>
+
+            {" "}
+
+            {username}
+
+          </b>
+
+          {" | "}
+
+          {role}
 
           <button
-            className="btn btn-light me-2"
-            onClick={toggleTheme}
-          >
 
-            {
-              darkMode
-                ? "☀ Light Mode"
-                : "🌙 Dark Mode"
-            }
+            className="btn btn-light btn-sm ms-3"
 
-          </button>
-
-          <button
-            className="btn btn-warning"
             onClick={logout}
+
           >
+
             Logout
+
           </button>
 
         </div>

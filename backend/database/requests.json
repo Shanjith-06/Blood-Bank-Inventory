@@ -3,6 +3,54 @@
   "hospitalName" : "PSG",
   "bloodGroup" : "O+",
   "unitsRequested" : 2,
+  "reason" : null,
+  "requiredDate" : null,
   "requestDate" : "2026-06-10",
-  "status" : "Approved"
+  "status" : "Approved",
+  "approvedBy" : null,
+  "approvedDate" : null
+}, {
+  "id" : 1781088748414,
+  "hospitalName" : "Jipmer",
+  "bloodGroup" : "A-",
+  "unitsRequested" : 5,
+  "reason" : null,
+  "requiredDate" : null,
+  "requestDate" : "2026-06-13",
+  "status" : "Rejected",
+  "approvedBy" : null,
+  "approvedDate" : null
+}, {
+  "id" : 1783071497497,
+  "hospitalName" : "KGL",
+  "bloodGroup" : "O-",
+  "unitsRequested" : 10,
+  "reason" : null,
+  "requiredDate" : null,
+  "requestDate" : "2026-07-16",
+  "status" : "Approved",
+  "approvedBy" : null,
+  "approvedDate" : null
+}, {
+  "id" : 1783764180741,
+  "hospitalName" : "KMCH",
+  "bloodGroup" : "O-",
+  "unitsRequested" : 10,
+  "reason" : "Emergency ",
+  "requiredDate" : "2026-07-11",
+  "requestDate" : "7/11/2026",
+  "status" : "Approved",
+  "approvedBy" : "Administrator",
+  "approvedDate" : "2026-07-11"
+}, {
+  "id" : 1784350823285,
+  "hospitalName" : "KMCH",
+  "bloodGroup" : "A-",
+  "unitsRequested" : 15,
+  "reason" : "Emergency",
+  "requiredDate" : "2026-07-19",
+  "requestDate" : "7/18/2026",
+  "status" : "Rejected",
+  "approvedBy" : "Administrator",
+  "approvedDate" : "2026-07-18"
 } ]

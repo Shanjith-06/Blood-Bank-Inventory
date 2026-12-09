@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "hospitalName": "KMCH",
+    "username": "kmch",
+    "password": "kmch123",
+    "email": "kmch@gmail.com",
+    "phone": "9876543210"
+  },
+  {
+    "id": 2,
+    "hospitalName": "GKNM Hospital",
+    "username": "gknm",
+    "password": "gknm123",
+    "email": "gknm@gmail.com",
+    "phone": "9876543211"
+  },
+  {
+    "id": 3,
+    "hospitalName": "Apollo Hospital",
+    "username": "apollo",
+    "password": "apollo123",
+    "email": "apollo@gmail.com",
+    "phone": "9876543212"
+  }
+]

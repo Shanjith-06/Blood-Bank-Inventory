@@ -3,11 +3,27 @@ package com.bloodbank.backend.entity;
 public class Request {
 
     private Long id;
+
     private String hospitalName;
+
     private String bloodGroup;
+
     private Integer unitsRequested;
+
+    private String reason;
+
+    private String requiredDate;
+
     private String requestDate;
+
     private String status;
+
+    private String approvedBy;
+
+    private String approvedDate;
+
+    public Request() {
+    }
 
     public Long getId() {
         return id;
@@ -41,6 +57,22 @@ public class Request {
         this.unitsRequested = unitsRequested;
     }
 
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
+    public String getRequiredDate() {
+        return requiredDate;
+    }
+
+    public void setRequiredDate(String requiredDate) {
+        this.requiredDate = requiredDate;
+    }
+
     public String getRequestDate() {
         return requestDate;
     }
@@ -56,4 +88,21 @@ public class Request {
     public void setStatus(String status) {
         this.status = status;
     }
+
+    public String getApprovedBy() {
+        return approvedBy;
+    }
+
+    public void setApprovedBy(String approvedBy) {
+        this.approvedBy = approvedBy;
+    }
+
+    public String getApprovedDate() {
+        return approvedDate;
+    }
+
+    public void setApprovedDate(String approvedDate) {
+        this.approvedDate = approvedDate;
+    }
+
 }

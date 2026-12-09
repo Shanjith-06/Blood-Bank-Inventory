@@ -5,4 +5,11 @@
   "email" : "shan@gmail.com",
   "phone" : "9994563632",
   "address" : "Chennai"
+}, {
+  "id" : 1781088634082,
+  "hospitalName" : "PSG",
+  "contactPerson" : "Sarala",
+  "email" : "sarala@gmail.com",
+  "phone" : "9994554999",
+  "address" : "Coimbatore"
 } ]

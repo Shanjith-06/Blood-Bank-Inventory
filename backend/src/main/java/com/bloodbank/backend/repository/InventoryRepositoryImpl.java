@@ -7,12 +7,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Repository;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 @Repository
-public class InventoryRepositoryImpl
-        implements InventoryRepository {
+public class InventoryRepositoryImpl implements InventoryRepository {
 
     private static final String FILE_PATH =
             "database/inventory.json";
@@ -21,71 +21,45 @@ public class InventoryRepositoryImpl
             new ObjectMapper();
 
     @Override
-    public Inventory save(
-            Inventory inventory
-    ) {
+    public Inventory save(Inventory inventory) {
+        List<Inventory> inventories = findAll();
 
-        List<Inventory> inventories =
-                findAll();
-
-        inventory.setId(
-                System.currentTimeMillis()
-        );
-
+        inventory.setId(System.currentTimeMillis());
         inventories.add(inventory);
 
-        JsonStorageUtil.write(
-                FILE_PATH,
-                inventories
-        );
+        JsonStorageUtil.write(FILE_PATH, inventories);
 
         return inventory;
     }
 
     @Override
-    public void reduceStock(
-            String bloodGroup,
-            Integer units
-    ) {
-
-        List<Inventory> inventories =
-                findAll();
+    public void reduceStock(String bloodGroup, Integer units) {
+        List<Inventory> inventories = findAll();
 
         for (Inventory inventory : inventories) {
+            if (inventory.getBloodGroup().equalsIgnoreCase(bloodGroup)) {
+                int available = inventory.getUnitsAvailable();
 
-            if (inventory.getBloodGroup()
-                    .equalsIgnoreCase(
-                            bloodGroup
-                    )) {
-
-                inventory.setUnitsAvailable(
-                        inventory.getUnitsAvailable()
-                                - units
-                );
+                if (available >= units) {
+                    inventory.setUnitsAvailable(available - units);
+                } else {
+                    throw new RuntimeException("Not enough blood units available.");
+                }
 
                 break;
             }
         }
 
-        JsonStorageUtil.write(
-                FILE_PATH,
-                inventories
-        );
-
+        JsonStorageUtil.write(FILE_PATH, inventories);
     }
 
     @Override
     public List<Inventory> findAll() {
-
         try {
-
-            File file =
-                    new File(FILE_PATH);
+            File file = new File(FILE_PATH);
 
             if (!file.exists()) {
-
                 return new ArrayList<>();
-
             }
 
             return mapper.readValue(
@@ -93,12 +67,8 @@ public class InventoryRepositoryImpl
                     new TypeReference<List<Inventory>>() {}
             );
 
-        } catch (Exception e) {
-
+        } catch (IOException | IllegalArgumentException e) {
             return new ArrayList<>();
-
         }
-
     }
-
 }
